@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agendamento Online | Mecânico Rafa Moro – Santo Antônio da Patrulha RS</title>
+  <meta name="description" content="Formulário de agendamento online para atendimento na oficina Mecânico Rafa Moro em Santo Antônio da Patrulha - RS. Seg a Sex, 08:30–12:00 e 13:30–19:00." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0d0f14;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #090a0d;
+      border-bottom: 1px solid #27272a;
+      padding: 14px 20px;
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .brand span { color: #ef4444; }
+    .wa-top {
+      background: #059669;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+    .header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 36px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid #dc2626;
+      color: #facc15;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    h1 span { color: #facc15; }
+    .subtitle {
+      color: #d1d5db;
+      margin: 10px 0 0;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: 7fr 5fr; }
+    }
+    .card-form {
+      background: #090a0d;
+      border: 2px solid rgba(220, 38, 38, 0.75);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #27272a;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .card-header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #facc15;
+      font-weight: 600;
+    }
+    .badge-oficina {
+      background: #059669;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .row-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .row-3 { grid-template-columns: 4fr 5fr 3fr; }
+    }
+    label, .label-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #d1d5db;
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #18181b;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #ef4444;
+    }
+    .shift-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 600px) {
+      .shift-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .shift-btn {
+      background: #18181b;
+      color: #d1d5db;
+      border: 1px solid #3f3f46;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .shift-btn.active {
+      background: linear-gradient(to right, #dc2626, #b91c1c);
+      color: #ffffff;
+      border-color: #facc15;
+    }
+    .weekend-warn {
+      display: none;
+      background: rgba(120, 53, 15, 0.55);
+      border: 1px solid rgba(234, 179, 8, 0.55);
+      color: #fef08a;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: linear-gradient(to right, #dc2626, #b91c1c, #dc2626);
+      color: #ffffff;
+      border: 2px solid #facc15;
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .confirm-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(6, 78, 59, 0.6);
+      border: 1px solid rgba(16, 185, 129, 0.6);
+      font-size: 13px;
+      color: #d1fae5;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .confirm-box a {
+      color: #fde047;
+      font-weight: 800;
+      text-decoration: underline;
+      flex-shrink: 0;
+    }
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+    .info-card {
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid #27272a;
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .info-card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .steps {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+      font-size: 13px;
+      color: #d1d5db;
+    }
+    .steps li { margin-bottom: 10px; }
+    .steps strong { color: #facc15; }
+    .wa-card-btn {
+      display: block;
+      text-align: center;
+      background: #059669;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a href="/" class="back-link">&larr; Voltar ao Site</a>
+        <div class="brand">MECÂNICO <span>RAFA MORO</span></div>
+      </div>
+      <a href="https://wa.me/5551996347460" target="_blank" rel="noopener noreferrer" class="wa-top">
+        WhatsApp: (51) 99634-7460
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="header">
+      <div class="pill">Agendamento Online</div>
+      <h1>AGENDE SEU ATENDIMENTO <span>NA OFICINA</span></h1>
+      <p class="subtitle">Reserve seu horário em horário comercial sem pegar fila na oficina.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card-form">
+        <div class="card-header">
+          <div>
+            <h2>FORMULÁRIO DE AGENDAMENTO</h2>
+            <p>Envie seu pedido de horário direto para o WhatsApp da oficina</p>
+          </div>
+          <span class="badge-oficina">OFICINA</span>
+        </div>
+
+        <form id="bookingForm">
+          <div class="row-2">
+            <div>
+              <label for="nome">Seu Nome Completo *</label>
+              <input id="nome" type="text" required placeholder="Ex: Carlos Silva" />
+            </div>
+            <div>
+              <label for="whatsapp">WhatsApp *</label>
+              <input id="whatsapp" type="tel" required placeholder="(51) 99999-9999" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <label for="veiculo">Veículo (Modelo/Ano) *</label>
+              <input id="veiculo" type="text" required placeholder="Ex: Golf 1.6 / Focus" />
+            </div>
+            <div>
+              <label for="servico">Serviço Desejado *</label>
+              <select id="servico">
+                <option value="Revisão Preventiva / Troca de Óleo e Filtros">Revisão Preventiva / Troca de Óleo e Filtros</option>
+                <option value="Motor, Correia Dentada &amp; Cabeçote">Motor, Correia Dentada &amp; Cabeçote</option>
+                <option value="Sistema de Arrefecimento &amp; Limpeza">Sistema de Arrefecimento &amp; Limpeza</option>
+                <option value="Auto Elétrica &amp; Injeção Eletrônica">Auto Elétrica &amp; Injeção Eletrônica</option>
+                <option value="Bateria, Alternador &amp; Motor de Arranque">Bateria, Alternador &amp; Motor de Arranque</option>
+                <option value="Suspensão, Direção &amp; Alinhamento">Suspensão, Direção &amp; Alinhamento</option>
+                <option value="Sistema de Freios &amp; ABS">Sistema de Freios &amp; ABS</option>
+                <option value="Embreagem &amp; Câmbio Manual">Embreagem &amp; Câmbio Manual</option>
+                <option value="Inspeção Pré-Viagem / Pré-Compra">Inspeção Pré-Viagem / Pré-Compra</option>
+                <option value="Outro Serviço">Outro Serviço</option>
+              </select>
+            </div>
+            <div>
+              <label for="data">Data Preferida *</label>
+              <input id="data" type="date" required />
+            </div>
+          </div>
+
+          <div id="weekendWarn" class="weekend-warn">
+            O atendimento agendado na oficina funciona de segunda a sexta. Para emergências no fim de semana, utilize o Plantão 24h: (51) 99419-2142.
+          </div>
+
+          <span class="label-title">Turno Preferido *</span>
+          <div class="shift-grid">
+            <button type="button" id="shiftManha" class="shift-btn active" data-shift="Manhã (08:30 – 12:00)">
+              Manhã (08:30 – 12:00)
+            </button>
+            <button type="button" id="shiftTarde" class="shift-btn" data-shift="Tarde (13:30 – 19:00)">
+              Tarde (13:30 – 19:00)
+            </button>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label for="descricao">Descrição do Serviço</label>
+            <textarea id="descricao" rows="3" placeholder="Ex: Troca de óleo e filtros, barulho na suspensão dianteira ou revisão antes de viajar..."></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            CONFIRMAR AGENDAMENTO NO WHATSAPP
+          </button>
+
+          <div id="confirmBox" class="confirm-box">
+            <span>Pedido de agendamento preparado para (51) 99634-7460.</span>
+            <a id="waConfirmLink" href="#" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+          </div>
+        </form>
+      </section>
+
+      <aside class="side-col">
+        <div class="info-card">
+          <h3>COMO FUNCIONA O AGENDAMENTO</h3>
+          <ol class="steps">
+            <li><strong>1 –</strong> Escolha a data, o turno e o serviço desejado no formulário.</li>
+            <li><strong>2 –</strong> Envie o resumo direto para o WhatsApp da oficina.</li>
+            <li><strong>3 –</strong> Aguarde a confirmação do horário e leve o carro sem pegar fila.</li>
+          </ol>
+        </div>
+
+        <div class="info-card">
+          <h3>ATENDIMENTO NA OFICINA</h3>
+          <p style="font-size:13px;color:#d1d5db;margin:0 0 8px;">
+            Segunda a Sexta: 08:30 às 12:00 e 13:30 às 19:00
+          </p>
+          <p style="font-size:13px;color:#d1d5db;margin:0;">
+            Rua José Juvenal Soares, 94 — Santo Antônio da Patrulha – RS
+          </p>
+          <a href="https://wa.me/5551996347460" target="_blank" rel="noopener noreferrer" class="wa-card-btn">
+            (51) 99634-7460
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var dateInput = document.getElementById('data');
+      var weekendWarn = document.getElementById('weekendWarn');
+      var shiftManha = document.getElementById('shiftManha');
+      var shiftTarde = document.getElementById('shiftTarde');
+      var selectedShift = 'Manhã (08:30 – 12:00)';
+
+      var now = new Date();
+      var todayIso = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+      dateInput.min = todayIso;
+      dateInput.value = todayIso;
+
+      function checkWeekend() {
+        var val = dateInput.value;
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(val);
+        if (!m) { weekendWarn.style.display = 'none'; return; }
+        var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        var day = d.getDay();
+        weekendWarn.style.display = (day === 0 || day === 6) ? 'block' : 'none';
+      }
+      checkWeekend();
+      dateInput.addEventListener('change', checkWeekend);
+
+      function selectShift(btn, other) {
+        btn.classList.add('active');
+        other.classList.remove('active');
+        selectedShift = btn.getAttribute('data-shift');
+      }
+      shiftManha.addEventListener('click', function () { selectShift(shiftManha, shiftTarde); });
+      shiftTarde.addEventListener('click', function () { selectShift(shiftTarde, shiftManha); });
+
+      document.getElementById('bookingForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nome = document.getElementById('nome').value.trim();
+        var whats = document.getElementById('whatsapp').value.trim();
+        var veiculo = document.getElementById('veiculo').value.trim();
+        var servico = document.getElementById('servico').value;
+        var rawDate = dateInput.value;
+        var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
+        var dataBr = dm ? (dm[3] + '/' + dm[2] + '/' + dm[1]) : rawDate;
+        var desc = document.getElementById('descricao').value.trim();
+
+        var lines = [
+          '📅 *SOLICITAÇÃO DE AGENDAMENTO - MECÂNICO RAFA MORO*',
+          '',
+          'Olá! Gostaria de agendar um atendimento na oficina.',
+          '👤 *Nome:* ' + nome,
+          '📱 *WhatsApp:* ' + whats,
+          '🚗 *Veículo:* ' + veiculo,
+          '🔧 *Serviço:* ' + servico,
+          '🗓️ *Data Preferida:* ' + dataBr,
+          '🕒 *Turno:* ' + selectedShift
+        ];
+        if (desc) lines.push('📝 *Observações:* ' + desc);
+        lines.push('', 'Aguardo confirmação do horário disponível!');
+
+        var url = 'https://wa.me/5551996347460?text=' + encodeURIComponent(lines.join('\n'));
+        var confirmBox = document.getElementById('confirmBox');
+        var waConfirmLink = document.getElementById('waConfirmLink');
+        waConfirmLink.href = url;
+        confirmBox.style.display = 'flex';
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+    })();
+  </script>
+</body>
+</html>

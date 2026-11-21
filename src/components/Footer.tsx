@@ -60,6 +60,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
               {[
                 { id: 'inicio', label: 'Página Inicial' },
                 { id: 'servicos', label: 'Serviços Especializados' },
+                { id: 'agendamento', label: 'Agendamento na Oficina' },
                 { id: 'socorro', label: '🚨 Socorro Emergencial 24h' },
                 { id: 'parceiros', label: 'Rede de Parceiros' },
                 { id: 'trabalhos', label: 'Serviços Já Feitos' },

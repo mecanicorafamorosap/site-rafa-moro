@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, AlertTriangle, Menu, X, ShieldAlert, MessageCircle, Wrench, MapPin } from 'lucide-react';
+import { Phone, AlertTriangle, Menu, X, MessageCircle, MapPin, Calendar } from 'lucide-react';
 import {
   WORKSHOP_PHONE_DISPLAY,
   PLANTAO_PHONE_DISPLAY,
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-0.5 min-w-0">
+          <nav className="hidden xl:flex items-center gap-0.5 min-w-0">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -119,29 +119,31 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           {/* CTA Buttons */}
           <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
             <button
+              type="button"
+              onClick={() => handleLinkClick('agendamento')}
+              className={`flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wide px-2.5 xl:px-3 py-2 rounded-md border transition-all whitespace-nowrap shrink-0 ${
+                activeSection === 'agendamento'
+                  ? 'bg-yellow-500/30 text-yellow-300 border-yellow-400 shadow-lg shadow-yellow-500/20'
+                  : 'bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-400 border-yellow-500/60'
+              }`}
+            >
+              <Calendar className="w-4 h-4 text-yellow-400 shrink-0" />
+              <span>AGENDAR</span>
+            </button>
+
+            <button
               onClick={() => handleLinkClick('socorro')}
               className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-[11px] xl:text-xs uppercase tracking-wide px-2.5 xl:px-3 py-2 rounded-md shadow-lg shadow-red-600/30 border border-red-500/50 hover:shadow-red-600/60 transition-all transform hover:-translate-y-0.5 whitespace-nowrap shrink-0"
             >
               <AlertTriangle className="w-4 h-4 text-yellow-300 animate-bounce shrink-0" />
               <span>SOCORRO 24H</span>
             </button>
-
-            <a
-              href={createWorkshopWhatsAppLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] xl:text-xs uppercase tracking-wide px-2.5 xl:px-3 py-2 rounded-md shadow-md transition-all border border-emerald-400/40 whitespace-nowrap shrink-0"
-              aria-label="Abrir WhatsApp Comercial Mecânico Rafa Moro"
-            >
-              <MessageCircle className="w-4 h-4 fill-white text-emerald-600 shrink-0" />
-              <span className="hidden xl:inline">WHATSAPP</span>
-            </a>
           </div>
 
-          {/* Mobile hamburger menu button */}
+          {/* Mobile/Tablet hamburger menu button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-gray-300 hover:text-white focus:outline-none bg-zinc-900 border border-zinc-800 rounded-md"
+            className="xl:hidden p-2 text-gray-300 hover:text-white focus:outline-none bg-zinc-900 border border-zinc-800 rounded-md"
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu de navegação'}
           >
             {mobileMenuOpen ? <X className="w-6 h-6 text-red-500" /> : <Menu className="w-6 h-6 text-yellow-400" />}
@@ -149,9 +151,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         </div>
       </div>
 
-      {/* Mobile dropdown menu */}
+      {/* Mobile/Tablet dropdown menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-zinc-950/98 border-t border-zinc-800 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+        <div className="xl:hidden bg-zinc-950/98 border-t border-zinc-800 px-4 pt-3 pb-6 space-y-2 shadow-2xl">
           {navItems.map((item) => (
             <button
               key={item.id}
@@ -177,6 +179,21 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
               )}
             </button>
           ))}
+
+          <button
+            type="button"
+            onClick={() => handleLinkClick('agendamento')}
+            className={`w-full text-left px-4 py-3 rounded-md text-base font-bold uppercase tracking-wider flex items-center justify-between ${
+              activeSection === 'agendamento'
+                ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-400'
+                : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/40 hover:bg-yellow-500/20'
+            }`}
+          >
+            <span className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-yellow-400" />
+              Agendamento
+            </span>
+          </button>
 
           <div className="pt-3 grid grid-cols-2 gap-2">
             <button

@@ -4,6 +4,8 @@ import { Hero } from './components/Hero';
 import { EmergencySection } from './components/EmergencySection';
 import { ServicesSection } from './components/ServicesSection';
 import { ServicesCatalogPage } from './components/ServicesCatalogPage';
+import { AppointmentSection } from './components/AppointmentSection';
+import { AppointmentPage } from './components/AppointmentPage';
 import { PartnersSection } from './components/PartnersSection';
 import { CompletedJobsSection } from './components/CompletedJobsSection';
 import { VideosSection } from './components/VideosSection';
@@ -18,15 +20,26 @@ function isServicesCatalogUrl(): boolean {
   return path === '/servicos' || params.get('pagina') === 'servicos';
 }
 
+function isAppointmentUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const params = new URLSearchParams(window.location.search);
+  return path === '/agendamento' || params.get('pagina') === 'agendamento';
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = useState('inicio');
   const [showCatalogPage, setShowCatalogPage] = useState<boolean>(() =>
     isServicesCatalogUrl()
   );
+  const [showAppointmentPage, setShowAppointmentPage] = useState<boolean>(() =>
+    isAppointmentUrl()
+  );
 
   useEffect(() => {
     const handlePopState = () => {
       setShowCatalogPage(isServicesCatalogUrl());
+      setShowAppointmentPage(isAppointmentUrl());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -36,6 +49,7 @@ export default function App() {
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', '/servicos');
     }
+    setShowAppointmentPage(false);
     setShowCatalogPage(true);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -45,6 +59,7 @@ export default function App() {
       window.history.pushState({}, '', '/');
     }
     setShowCatalogPage(false);
+    setShowAppointmentPage(false);
     setActiveSection('inicio');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -65,9 +80,9 @@ export default function App() {
 
   // Listen to scroll to update active section in navbar
   useEffect(() => {
-    if (showCatalogPage) return;
+    if (showCatalogPage || showAppointmentPage) return;
 
-    const sectionIds = ['inicio', 'servicos', 'socorro', 'parceiros', 'trabalhos', 'videos', 'contato'];
+    const sectionIds = ['inicio', 'servicos', 'agendamento', 'socorro', 'parceiros', 'trabalhos', 'videos', 'contato'];
     
     const handleScroll = () => {
       const scrollPos = window.scrollY + 200;
@@ -87,10 +102,14 @@ export default function App() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [showCatalogPage]);
+  }, [showCatalogPage, showAppointmentPage]);
 
   if (showCatalogPage) {
     return <ServicesCatalogPage onBackHome={handleBackHome} />;
+  }
+
+  if (showAppointmentPage) {
+    return <AppointmentPage onBackHome={handleBackHome} />;
   }
 
   return (
@@ -119,6 +138,9 @@ export default function App() {
           onOpenEmergency={() => handleNavigate('socorro')}
           onOpenFullCatalog={handleOpenFullCatalog}
         />
+
+        {/* Workshop Appointment Booking Form Section */}
+        <AppointmentSection />
 
         {/* Partner Network Section (Towing, Hotels, Inns, Car Wash, Tires) */}
         <PartnersSection />
