@@ -10,6 +10,7 @@ export interface CompletedJob {
   description: string;
   highlights: string[];
   imageUrl: string;
+  fitMode?: 'cover' | 'contain';
   isUserAdded?: boolean;
 }
 
@@ -24,6 +25,23 @@ export const COMPLETED_JOB_CATEGORIES: { id: 'todos' | CompletedJobCategory; lab
 ];
 
 export const DEFAULT_COMPLETED_JOBS: CompletedJob[] = [
+  {
+    id: 'job-focus-socorro-aluminio',
+    vehicle: 'Ford Focus',
+    title: 'Socorro Domiciliar • Cavalete de Água & Sensor em Alumínio',
+    category: 'arrefecimento',
+    categoryLabel: 'Sistema de Arrefecimento',
+    dateLabel: 'Serviço Realizado',
+    description:
+      'Atendimento em domicílio no Ford Focus com vazamento no sistema de arrefecimento: substituição do cavalete de água plástico que estava vazando e troca do sensor de temperatura plástico pela versão definitiva em alumínio.',
+    highlights: [
+      'Troca de cavalete de água que estava vazando',
+      'Troca do sensor de temperatura de plástico para o de alumínio',
+      'Atendimento via Socorro Domiciliar Mecânico Rafa Moro'
+    ],
+    imageUrl: '/assets/aistudio/2026-11-10_851d2e52.png',
+    fitMode: 'contain'
+  },
   {
     id: 'job-gol-arrefecimento',
     vehicle: 'Volkswagen Gol G6 1.6',
@@ -93,7 +111,6 @@ export const DEFAULT_COMPLETED_JOBS: CompletedJob[] = [
 export function mergeStoredCompletedJobs(stored: CompletedJob[]): CompletedJob[] {
   const defaultIds = new Set(DEFAULT_COMPLETED_JOBS.map((j) => j.id));
   const userAdded = stored.filter((j) => j.isUserAdded && !defaultIds.has(j.id));
-  const defaultsMap = new Map(DEFAULT_COMPLETED_JOBS.map((j) => [j.id, j]));
 
   const mergedDefaults = DEFAULT_COMPLETED_JOBS.map((defJob) => {
     const existing = stored.find((s) => s.id === defJob.id);
@@ -101,17 +118,19 @@ export function mergeStoredCompletedJobs(stored: CompletedJob[]): CompletedJob[]
     return {
       ...defJob,
       ...existing,
-      imageUrl: defJob.imageUrl
+      imageUrl: defJob.imageUrl,
+      fitMode: defJob.fitMode
     };
   });
 
-  // Preserve custom order: user-added entries appear first
   const sanitizedUserAdded = userAdded.map((j) => ({
     ...j,
-    highlights: Array.isArray(j.highlights) && j.highlights.length > 0 ? j.highlights : ['Serviço executado na oficina Mecânico Rafa Moro']
+    highlights:
+      Array.isArray(j.highlights) && j.highlights.length > 0
+        ? j.highlights
+        : ['Serviço executado na oficina Mecânico Rafa Moro']
   }));
 
-  void defaultsMap;
   return [...sanitizedUserAdded, ...mergedDefaults];
 }
 
@@ -130,12 +149,13 @@ export function getStoredCompletedJobs(): CompletedJob[] {
   return DEFAULT_COMPLETED_JOBS;
 }
 
-export function saveStoredCompletedJobs(jobs: CompletedJob[]): void {
-  if (typeof window === 'undefined') return;
+export function saveStoredCompletedJobs(jobs: CompletedJob[]): boolean {
+  if (typeof window === 'undefined') return false;
   try {
     window.localStorage.setItem(COMPLETED_JOBS_STORAGE_KEY, JSON.stringify(jobs));
+    return true;
   } catch {
-    // ignore storage quota errors
+    return false;
   }
 }
 

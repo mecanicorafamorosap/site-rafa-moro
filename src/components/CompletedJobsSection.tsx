@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Wrench,
   CheckCircle2,
@@ -8,7 +8,9 @@ import {
   Camera,
   Trash2,
   Eye,
-  Car
+  Car,
+  Images,
+  ZoomIn
 } from 'lucide-react';
 import {
   CompletedJob,
@@ -19,15 +21,21 @@ import {
   getVisibleCompletedJobCategories
 } from '../data/completedJobsData';
 import { MECHANIC_PHONE_CLEAN } from '../utils/emergency';
+import {
+  compressImageFileToDataUrl,
+  deriveVehicleLabelFromFilename
+} from '../utils/imageResize';
 
 export const CompletedJobsSection: React.FC = () => {
   const [jobs, setJobs] = useState<CompletedJob[]>(() => getStoredCompletedJobs());
   const [activeCategory, setActiveCategory] = useState<'todos' | CompletedJobCategory>('todos');
   const [selectedJob, setSelectedJob] = useState<CompletedJob | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [storageNotice, setStorageNotice] = useState<string | null>(null);
 
-  // Add form state
+  // Single add form state
   const [newVehicle, setNewVehicle] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState<CompletedJobCategory>('mecanica');
@@ -36,6 +44,17 @@ export const CompletedJobsSection: React.FC = () => {
   const [newHighlightsText, setNewHighlightsText] = useState('');
   const [newImageUrl, setNewImageUrl] = useState('');
 
+  // Batch upload state
+  const [batchCategory, setBatchCategory] = useState<CompletedJobCategory>('mecanica');
+  const [batchDateLabel, setBatchDateLabel] = useState('Serviço Realizado');
+  const [isUploadingBatch, setIsUploadingBatch] = useState(false);
+  const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
+
+  const jobsRef = useRef<CompletedJob[]>(jobs);
+  useEffect(() => {
+    jobsRef.current = jobs;
+  }, [jobs]);
+
   const categories = getVisibleCompletedJobCategories(jobs);
 
   const filteredJobs =
@@ -43,16 +62,91 @@ export const CompletedJobsSection: React.FC = () => {
       ? jobs
       : jobs.filter((job) => job.category === activeCategory);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const persistJobs = (updated: CompletedJob[], customNotice?: string | null) => {
+    jobsRef.current = updated;
+    setJobs(updated);
+    const ok = saveStoredCompletedJobs(updated);
+    if (!ok) {
+      setStorageNotice(
+        'Limite de armazenamento local do navegador atingido para novas fotos neste aparelho.'
+      );
+    } else if (customNotice) {
+      setStorageNotice(customNotice);
+    } else {
+      setStorageNotice(null);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setNewImageUrl(reader.result);
+    try {
+      const compressed = await compressImageFileToDataUrl(file, 1080, 0.82);
+      setNewImageUrl(compressed);
+    } catch {
+      // ignore read failure
+    }
+  };
+
+  const handleBatchUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputEl = e.currentTarget;
+    const files = Array.from(inputEl.files || []);
+    if (files.length === 0) return;
+
+    setIsUploadingBatch(true);
+    setBatchProgress({ current: 0, total: files.length });
+    try {
+      const categoryLabel =
+        COMPLETED_JOB_CATEGORIES.find((c) => c.id === batchCategory)?.label || 'Oficina Geral';
+
+      const createdJobs: CompletedJob[] = [];
+      let failedCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        setBatchProgress({ current: i + 1, total: files.length });
+        const file = files[i];
+        try {
+          const compressedUrl = await compressImageFileToDataUrl(file, 840, 0.72);
+          const vehicleLabel = deriveVehicleLabelFromFilename(file.name);
+          createdJobs.push({
+            id: `custom-job-${Date.now()}-${i}`,
+            vehicle: vehicleLabel,
+            title: `Serviço Executado • ${categoryLabel}`,
+            category: batchCategory,
+            categoryLabel,
+            dateLabel: batchDateLabel.trim() || 'Serviço Realizado',
+            description:
+              'Registro fotográfico de atendimento executado na oficina Mecânico Rafa Moro.',
+            highlights: [
+              'Serviço concluído e conferido na oficina',
+              'Clique na foto para visualizar em tamanho ampliado'
+            ],
+            imageUrl: compressedUrl,
+            fitMode: 'contain',
+            isUserAdded: true
+          });
+        } catch {
+          failedCount++;
+        }
       }
-    };
-    reader.readAsDataURL(file);
+
+      if (createdJobs.length > 0) {
+        const updated = [...createdJobs, ...jobsRef.current];
+        const warning =
+          failedCount > 0
+            ? `${failedCount} arquivo(s) não puderam ser processados e foram ignorados.`
+            : null;
+        persistJobs(updated, warning);
+        setActiveCategory('todos');
+        setIsBatchModalOpen(false);
+      } else if (failedCount > 0) {
+        setStorageNotice('Não foi possível processar as imagens selecionadas. Tente arquivos JPG ou PNG.');
+      }
+    } finally {
+      setIsUploadingBatch(false);
+      setBatchProgress(null);
+      inputEl.value = '';
+    }
   };
 
   const handleAddJob = (e: React.FormEvent) => {
@@ -82,12 +176,11 @@ export const CompletedJobsSection: React.FC = () => {
           ? parsedHighlights
           : ['Diagnóstico completo e execução técnica', 'Revisão final entregue ao proprietário'],
       imageUrl: newImageUrl.trim(),
+      fitMode: newImageUrl.startsWith('data:') ? 'contain' : 'cover',
       isUserAdded: true
     };
 
-    const updated = [created, ...jobs];
-    setJobs(updated);
-    saveStoredCompletedJobs(updated);
+    persistJobs([created, ...jobs]);
     setActiveCategory('todos');
     setIsAddModalOpen(false);
     setNewVehicle('');
@@ -100,8 +193,7 @@ export const CompletedJobsSection: React.FC = () => {
 
   const handleRemoveCustomJob = (jobId: string) => {
     const updated = jobs.filter((j) => j.id !== jobId);
-    setJobs(updated);
-    saveStoredCompletedJobs(updated);
+    persistJobs(updated);
     if (selectedJob?.id === jobId) {
       setSelectedJob(null);
     }
@@ -120,11 +212,11 @@ export const CompletedJobsSection: React.FC = () => {
             SERVIÇOS <span className="text-red-500">JÁ FEITOS</span>
           </h2>
           <p className="mt-3 text-base text-gray-300">
-            Acompanhe uma amostra dos veículos e manutenções executadas no dia a dia da oficina Mecânico Rafa Moro.
+            Acompanhe a galeria de veículos atendidos e serviços realizados no dia a dia da oficina Mecânico Rafa Moro.
           </p>
         </div>
 
-        {/* Category Filters & Register New Job */}
+        {/* Category Filters & Register Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
@@ -142,53 +234,95 @@ export const CompletedJobsSection: React.FC = () => {
             ))}
           </div>
 
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-yellow-400 border border-yellow-400/40 px-3.5 py-2 rounded-lg text-xs font-bold uppercase transition-colors whitespace-nowrap shrink-0"
-          >
-            <PlusCircle className="w-4 h-4 text-red-500" />
-            <span>Adicionar Veículo / Serviço</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsBatchModalOpen(true)}
+              className="inline-flex items-center gap-1.5 bg-red-600/90 hover:bg-red-600 text-white px-3.5 py-2 rounded-lg text-xs font-black uppercase transition-colors whitespace-nowrap shrink-0 border border-yellow-400/50"
+            >
+              <Images className="w-4 h-4 text-yellow-300" />
+              <span>Enviar Várias Fotos</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-yellow-400 border border-yellow-400/40 px-3.5 py-2 rounded-lg text-xs font-bold uppercase transition-colors whitespace-nowrap shrink-0"
+            >
+              <PlusCircle className="w-4 h-4 text-red-500" />
+              <span>Adicionar Veículo / Serviço</span>
+            </button>
+          </div>
         </div>
 
+        {storageNotice && (
+          <div className="mb-6 rounded-xl bg-amber-950/60 border border-amber-500/60 px-4 py-3 text-xs text-amber-200 flex items-center justify-between gap-3">
+            <span>{storageNotice}</span>
+            <button
+              type="button"
+              onClick={() => setStorageNotice(null)}
+              className="text-amber-300 hover:text-white font-bold uppercase shrink-0"
+            >
+              Fechar
+            </button>
+          </div>
+        )}
+
         {/* Completed Jobs Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredJobs.map((job) => {
             const hasValidImage = Boolean(job.imageUrl) && !failedImages[job.id];
+            const isContain = job.fitMode === 'contain';
             return (
               <article
                 key={job.id}
                 className="bg-zinc-950 rounded-2xl border border-zinc-800 hover:border-red-600/70 transition-colors overflow-hidden shadow-xl flex flex-col justify-between group"
               >
                 {/* Media Container */}
-                <div className="relative h-56 sm:h-64 overflow-hidden bg-zinc-900">
-                  {hasValidImage ? (
-                    <img
-                      src={job.imageUrl}
-                      alt={`${job.vehicle} — ${job.title}`}
-                      referrerPolicy="no-referrer"
-                      onError={() => setFailedImages((prev) => ({ ...prev, [job.id]: true }))}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950/30 p-6 text-center">
-                      <Car className="w-12 h-12 text-red-500 mb-2" />
-                      <span className="text-sm font-black font-heading uppercase text-white">
-                        {job.vehicle}
-                      </span>
-                      <span className="text-xs text-gray-400 mt-1">
-                        Mecânico Rafa Moro • Serviço Concluído
-                      </span>
-                    </div>
-                  )}
+                <div className="relative h-64 sm:h-72 overflow-hidden bg-black">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedJob(job)}
+                    className="w-full h-full block text-left relative focus:outline-none"
+                    aria-label={`Ampliar foto e detalhes: ${job.vehicle} — ${job.title}`}
+                  >
+                    {hasValidImage ? (
+                      <img
+                        src={job.imageUrl}
+                        alt={`${job.vehicle} — ${job.title}`}
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedImages((prev) => ({ ...prev, [job.id]: true }))}
+                        className={`w-full h-full transition-transform duration-500 group-hover:scale-105 ${
+                          isContain ? 'object-contain p-1.5 bg-zinc-950' : 'object-cover'
+                        }`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-red-950/30 p-6 text-center">
+                        <Car className="w-12 h-12 text-red-500 mb-2" />
+                        <span className="text-sm font-black font-heading uppercase text-white">
+                          {job.vehicle}
+                        </span>
+                        <span className="text-xs text-gray-400 mt-1">
+                          Mecânico Rafa Moro • Serviço Concluído
+                        </span>
+                      </div>
+                    )}
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/35 to-transparent" />
+                    {!isContain && (
+                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/25 to-transparent pointer-events-none" />
+                    )}
+
+                    <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-black/80 text-white text-[10px] font-bold uppercase px-2 py-1 rounded border border-zinc-700 opacity-90 group-hover:opacity-100">
+                      <ZoomIn className="w-3 h-3 text-yellow-400" />
+                      <span>Ampliar</span>
+                    </span>
+                  </button>
 
                   {job.isUserAdded && (
                     <button
                       type="button"
                       onClick={() => handleRemoveCustomJob(job.id)}
-                      className="absolute top-3 right-3 bg-zinc-950/90 hover:bg-red-600 text-gray-300 hover:text-white p-2 rounded-lg border border-zinc-700 transition-colors"
+                      className="absolute top-3 right-3 bg-zinc-950/90 hover:bg-red-600 text-gray-300 hover:text-white p-2 rounded-lg border border-zinc-700 transition-colors z-10"
                       aria-label={`Remover registro: ${job.vehicle}`}
                       title="Remover este registro"
                     >
@@ -198,9 +332,9 @@ export const CompletedJobsSection: React.FC = () => {
                 </div>
 
                 {/* Card Body (Clean Unboxed Metadata with Separator) */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-400 mb-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-yellow-400 mb-1.5">
                       <span>{job.vehicle}</span>
                       <span aria-hidden="true" className="text-zinc-600">·</span>
                       <span className="text-gray-400">{job.categoryLabel}</span>
@@ -208,16 +342,16 @@ export const CompletedJobsSection: React.FC = () => {
                       <span className="text-red-400">{job.dateLabel}</span>
                     </div>
 
-                    <h3 className="text-xl font-black font-heading text-white uppercase group-hover:text-yellow-400 transition-colors">
+                    <h3 className="text-lg font-black font-heading text-white uppercase group-hover:text-yellow-400 transition-colors">
                       {job.title}
                     </h3>
 
-                    <p className="text-xs sm:text-sm text-gray-300 mt-2 leading-relaxed">
+                    <p className="text-xs text-gray-300 mt-2 leading-relaxed line-clamp-3">
                       {job.description}
                     </p>
 
-                    <ul className="mt-4 pt-4 border-t border-zinc-800/80 space-y-1.5">
-                      {job.highlights.map((item, idx) => (
+                    <ul className="mt-3 pt-3 border-t border-zinc-800/80 space-y-1.5">
+                      {job.highlights.slice(0, 3).map((item, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-xs text-gray-300">
                           <CheckCircle2 className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />
                           <span>{item}</span>
@@ -227,11 +361,11 @@ export const CompletedJobsSection: React.FC = () => {
                   </div>
 
                   {/* Card Actions */}
-                  <div className="pt-4 border-t border-zinc-800 flex items-center gap-3">
+                  <div className="pt-3 border-t border-zinc-800 flex items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => setSelectedJob(job)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl border border-zinc-700 transition-colors whitespace-nowrap"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-3 rounded-xl border border-zinc-700 transition-colors whitespace-nowrap"
                     >
                       <Eye className="w-4 h-4 text-yellow-400" />
                       <span>Ver Detalhes</span>
@@ -243,7 +377,7 @@ export const CompletedJobsSection: React.FC = () => {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-xs uppercase tracking-wider py-2.5 px-4 rounded-xl border border-yellow-400/40 transition-colors whitespace-nowrap"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-xs uppercase tracking-wider py-2.5 px-3 rounded-xl border border-yellow-400/40 transition-colors whitespace-nowrap"
                     >
                       <MessageCircle className="w-4 h-4 text-yellow-300" />
                       <span>Orçamento</span>
@@ -285,7 +419,9 @@ export const CompletedJobsSection: React.FC = () => {
                     src={selectedJob.imageUrl}
                     alt={`${selectedJob.vehicle} — ${selectedJob.title}`}
                     referrerPolicy="no-referrer"
-                    className="w-full max-h-80 object-cover"
+                    className={`w-full max-h-[28rem] ${
+                      selectedJob.fitMode === 'contain' ? 'object-contain mx-auto' : 'object-cover'
+                    }`}
                   />
                 </div>
               )}
@@ -332,7 +468,95 @@ export const CompletedJobsSection: React.FC = () => {
           </div>
         )}
 
-        {/* Modal: Register New Daily Workshop Job */}
+        {/* Modal: Batch Multi-Photo Upload */}
+        {isBatchModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div className="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+              <button
+                type="button"
+                onClick={() => setIsBatchModalOpen(false)}
+                className="absolute top-4 right-4 text-gray-400 hover:text-white p-2"
+                aria-label="Fechar envio em lote"
+              >
+                <X className="w-6 h-6" />
+              </button>
+
+              <div className="pb-3 mb-4 border-b border-zinc-800 pr-10">
+                <h3 className="text-2xl font-black font-heading text-white uppercase">
+                  ENVIAR VÁRIAS FOTOS DE UMA VEZ
+                </h3>
+                <p className="text-xs text-gray-400 mt-1">
+                  Selecione várias fotos do celular ou computador ao mesmo tempo para montar seu mural de serviços realizados.
+                </p>
+              </div>
+
+              <div className="space-y-4 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-gray-300 font-bold uppercase mb-1">
+                      Categoria das Fotos
+                    </label>
+                    <select
+                      value={batchCategory}
+                      onChange={(e) => setBatchCategory(e.target.value as CompletedJobCategory)}
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-red-500"
+                    >
+                      <option value="mecanica">Motor & Mecânica</option>
+                      <option value="arrefecimento">Arrefecimento</option>
+                      <option value="eletrica">Elétrica & Injeção</option>
+                      <option value="suspensao">Suspensão & Freios</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-gray-300 font-bold uppercase mb-1">
+                      Etiqueta Padrão
+                    </label>
+                    <input
+                      type="text"
+                      value={batchDateLabel}
+                      onChange={(e) => setBatchDateLabel(e.target.value)}
+                      placeholder="Ex: Serviço Realizado"
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-red-500"
+                    />
+                  </div>
+                </div>
+
+                <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-zinc-700 hover:border-red-500 rounded-xl p-6 bg-zinc-900/60 cursor-pointer transition-colors text-center">
+                  <Images className="w-8 h-8 text-yellow-400" />
+                  <span className="font-black uppercase text-white text-sm">
+                    {isUploadingBatch && batchProgress
+                      ? `Processando ${batchProgress.current} de ${batchProgress.total} fotos...`
+                      : isUploadingBatch
+                        ? 'Processando fotos...'
+                        : 'Selecionar Fotos da Galeria'}
+                  </span>
+                  <span className="text-xs text-gray-400">
+                    Você pode selecionar várias imagens JPG ou PNG simultaneamente
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={isUploadingBatch}
+                    onChange={handleBatchUpload}
+                    className="sr-only"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setIsBatchModalOpen(false)}
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-gray-300 font-bold py-3 px-4 rounded-xl uppercase"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Register Single Daily Workshop Job */}
         {isAddModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
             <div className="bg-zinc-950 border-2 border-red-600 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">

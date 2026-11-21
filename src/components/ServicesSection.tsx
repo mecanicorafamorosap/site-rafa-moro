@@ -1,24 +1,24 @@
 import React, { useState } from 'react';
 import {
   Wrench,
-  Zap,
-  Flame,
-  Gauge,
   CheckCircle2,
-  Phone,
   MessageCircle,
-  Shield,
-  ArrowRight
+  ExternalLink,
+  ListChecks
 } from 'lucide-react';
 import { AUTO_SERVICES, AutoService } from '../data/servicesData';
+import { SERVICES_CATALOG_DIVISIONS } from '../data/servicesCatalogData';
 import { MECHANIC_PHONE_CLEAN } from '../utils/emergency';
 
 interface ServicesSectionProps {
   onSelectService?: (service: AutoService) => void;
   onOpenEmergency?: () => void;
+  onOpenFullCatalog?: () => void;
 }
 
-export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService, onOpenEmergency }) => {
+export const ServicesSection: React.FC<ServicesSectionProps> = ({
+  onOpenFullCatalog
+}) => {
   const [activeCategory, setActiveCategory] = useState<string>('todos');
 
   const filtered =
@@ -133,7 +133,67 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
           ))}
         </div>
 
+        {/* Clean Plain-Text Complete Services Directory (for Customers & Google Link) */}
+        <div
+          id="lista-completa-servicos"
+          className="mt-16 bg-zinc-950/90 border border-zinc-800 rounded-2xl p-6 sm:p-10"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-8 border-b border-zinc-800">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-yellow-400 mb-2">
+                <ListChecks className="w-4 h-4 text-red-500" />
+                <span>Relação Completa da Oficina</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black font-heading uppercase text-white">
+                Lista Completa de Serviços
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <a
+                href="/servicos"
+                onClick={(e) => {
+                  if (onOpenFullCatalog) {
+                    e.preventDefault();
+                    onOpenFullCatalog();
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-black uppercase px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap"
+              >
+                <span>Ver Lista em Página Única</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          <div className="space-y-10">
+            {SERVICES_CATALOG_DIVISIONS.map((division) => (
+              <div key={division.id} className="space-y-5">
+                <h4 className="text-xl sm:text-2xl font-black font-heading uppercase text-white border-b border-red-600/60 pb-2">
+                  {division.number}. {division.title}
+                </h4>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                  {division.groups.map((group) => (
+                    <div key={group.id} className="space-y-2">
+                      <h5 className="text-sm sm:text-base font-bold text-yellow-400">
+                        {group.title}
+                      </h5>
+                      <ul className="space-y-1 text-xs sm:text-sm text-gray-300 list-disc pl-5 marker:text-red-500 leading-relaxed">
+                        {group.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
       </div>
     </section>
   );
 };
+

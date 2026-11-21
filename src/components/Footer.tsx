@@ -11,9 +11,10 @@ import {
 
 interface FooterProps {
   onNavigate: (sectionId: string) => void;
+  onOpenFullCatalog?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog }) => {
   return (
     <footer className="bg-black text-gray-400 border-t-4 border-red-600 relative overflow-hidden">
       {/* Background glowing red accent */}
@@ -74,6 +75,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   </button>
                 </li>
               ))}
+              <li>
+                <a
+                  href="/servicos"
+                  onClick={(e) => {
+                    if (onOpenFullCatalog) {
+                      e.preventDefault();
+                      onOpenFullCatalog();
+                    }
+                  }}
+                  className="text-yellow-400 hover:underline transition-colors text-left font-bold block pt-1"
+                >
+                  Lista Completa de Serviços
+                </a>
+              </li>
             </ul>
           </div>
 

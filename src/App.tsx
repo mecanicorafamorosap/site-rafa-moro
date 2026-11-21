@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { EmergencySection } from './components/EmergencySection';
 import { ServicesSection } from './components/ServicesSection';
+import { ServicesCatalogPage } from './components/ServicesCatalogPage';
 import { PartnersSection } from './components/PartnersSection';
 import { CompletedJobsSection } from './components/CompletedJobsSection';
 import { VideosSection } from './components/VideosSection';
@@ -10,8 +11,43 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { FloatingEmergencyButton } from './components/FloatingEmergencyButton';
 
+function isServicesCatalogUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const params = new URLSearchParams(window.location.search);
+  return path === '/servicos' || params.get('pagina') === 'servicos';
+}
+
 export default function App() {
   const [activeSection, setActiveSection] = useState('inicio');
+  const [showCatalogPage, setShowCatalogPage] = useState<boolean>(() =>
+    isServicesCatalogUrl()
+  );
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setShowCatalogPage(isServicesCatalogUrl());
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleOpenFullCatalog = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/servicos');
+    }
+    setShowCatalogPage(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleBackHome = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+    }
+    setShowCatalogPage(false);
+    setActiveSection('inicio');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   // Scroll to section handler
   const handleNavigate = (sectionId: string) => {
@@ -29,6 +65,8 @@ export default function App() {
 
   // Listen to scroll to update active section in navbar
   useEffect(() => {
+    if (showCatalogPage) return;
+
     const sectionIds = ['inicio', 'servicos', 'socorro', 'parceiros', 'trabalhos', 'videos', 'contato'];
     
     const handleScroll = () => {
@@ -49,7 +87,11 @@ export default function App() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [showCatalogPage]);
+
+  if (showCatalogPage) {
+    return <ServicesCatalogPage onBackHome={handleBackHome} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0a0b0e] text-gray-100 flex flex-col font-sans selection:bg-red-600 selection:text-white pb-14 lg:pb-0">
@@ -75,6 +117,7 @@ export default function App() {
         {/* Professional Auto Services Section */}
         <ServicesSection
           onOpenEmergency={() => handleNavigate('socorro')}
+          onOpenFullCatalog={handleOpenFullCatalog}
         />
 
         {/* Partner Network Section (Towing, Hotels, Inns, Car Wash, Tires) */}
@@ -91,7 +134,10 @@ export default function App() {
       </main>
 
       {/* Official Footer */}
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onNavigate={handleNavigate}
+        onOpenFullCatalog={handleOpenFullCatalog}
+      />
 
       {/* Persistent Floating Emergency Button for Mobile & Desktop */}
       <FloatingEmergencyButton
