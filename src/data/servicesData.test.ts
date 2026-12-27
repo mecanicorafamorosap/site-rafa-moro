@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AUTO_SERVICES } from './servicesData';
 
-test('socorro-24h uses custom night roadside assistance and scanner cover photo', () => {
-  const target = AUTO_SERVICES.find((service) => service.id === 'socorro-24h');
-  assert.ok(target, 'Expected socorro-24h service entry to exist');
-  assert.equal(target.title, 'Plantão Emergencial & Rodovia 24h');
-  assert.equal(target.imageUrl, '/assets/socorro-madrugada-scanner.jpg');
+test('AUTO_SERVICES does not include 24h plantao service or plantao phone', () => {
+  assert.equal(AUTO_SERVICES.length, 4);
+  assert.ok(!AUTO_SERVICES.some((service) => service.id === 'socorro-24h'));
+  assert.ok(!JSON.stringify(AUTO_SERVICES).includes('99419'));
+  assert.ok(!JSON.stringify(AUTO_SERVICES).toLowerCase().includes('plantão'));
 });
 
 test('arrefecimento-upgrade uses custom open-hood steaming coolant reservoir cover photo', () => {

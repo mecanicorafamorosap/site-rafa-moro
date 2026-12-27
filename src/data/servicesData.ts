@@ -1,7 +1,7 @@
 export interface AutoService {
   id: string;
   title: string;
-  category: 'mecanica' | 'eletrica' | 'socorro' | 'arrefecimento' | 'revisao';
+  category: 'mecanica' | 'eletrica' | 'arrefecimento' | 'revisao';
   shortDesc: string;
   fullDesc: string;
   features: string[];
@@ -10,21 +10,6 @@ export interface AutoService {
 }
 
 export const AUTO_SERVICES: AutoService[] = [
-  {
-    id: 'socorro-24h',
-    title: 'Plantão Emergencial & Rodovia 24h',
-    category: 'socorro',
-    shortDesc: 'Atendimento emergencial fora do horário comercial pelo plantão (51) 99419-2142 em Santo Antônio da Patrulha e rodovias.',
-    fullDesc: 'Pane mecânica, bateria descarregada, superaquecimento ou pneu danificado? Em horário comercial atendemos na oficina pelo (51) 99634-7460 e, após as 19h ou fins de semana, pelo plantão (51) 99419-2142.',
-    features: [
-      'Oficina física: Seg a Sex (08:30–12:00 e 13:30–19:00)',
-      'Plantão após as 19:00 e fins de semana: (51) 99419-2142',
-      'Cobertura urbana e rodovias (BR-290 Freeway, RS-030)',
-      'Articulação direta com guincho e rede de apoio'
-    ],
-    imageUrl: '/assets/socorro-madrugada-scanner.jpg',
-    badge: 'PLANTÃO 24H'
-  },
   {
     id: 'arrefecimento-upgrade',
     title: 'Sistema de Arrefecimento',

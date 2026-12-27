@@ -12,7 +12,6 @@ import { MECHANIC_PHONE_CLEAN } from '../utils/emergency';
 
 interface ServicesSectionProps {
   onSelectService?: (service: AutoService) => void;
-  onOpenEmergency?: () => void;
   onOpenFullCatalog?: () => void;
 }
 
@@ -40,7 +39,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
             NOSSOS <span className="text-red-500">SERVIÇOS ESPECIALIZADOS</span>
           </h2>
           <p className="mt-3 text-base text-gray-300">
-            Da manutenção preventiva ao socorro emergencial na pista: diagnóstico de precisão, mão de obra experiente e peças certificadas.
+            Manutenção preventiva, corretiva e elétrica automotiva: diagnóstico de precisão, mão de obra experiente e peças certificadas.
           </p>
         </div>
 
@@ -48,7 +47,6 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
           {[
             { id: 'todos', label: 'Todos os Serviços' },
-            { id: 'socorro', label: '🚨 Socorro 24 Horas' },
             { id: 'arrefecimento', label: 'Sistema de Arrefecimento' },
             { id: 'mecanica', label: 'Mecânica Geral & Motores' },
             { id: 'eletrica', label: 'Elétrica & Injeção' },
@@ -69,7 +67,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {filtered.map((service) => (
             <div
               key={service.id}

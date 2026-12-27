@@ -73,7 +73,7 @@ export const PartnersSection: React.FC = () => {
             REDE DE PARCEIROS <span className="text-red-500">MECÂNICO RAFA MORO</span>
           </h2>
           <p className="mt-3 text-base text-gray-300">
-            Tranquilidade total enquanto cuidamos do seu veículo: guincho 24h, hotéis, pousadas, estética com desconto exclusivo e centro de pneus em Santo Antônio da Patrulha.
+            Tranquilidade total enquanto cuidamos do seu veículo: guincho plataforma, hotéis, pousadas, estética com desconto exclusivo e centro de pneus em Santo Antônio da Patrulha.
           </p>
         </div>
 

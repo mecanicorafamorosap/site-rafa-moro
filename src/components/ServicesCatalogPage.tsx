@@ -7,7 +7,6 @@ import {
 import {
   MECHANIC_ADDRESS,
   MECHANIC_CITY,
-  PLANTAO_PHONE_DISPLAY,
   WORKSHOP_PHONE_DISPLAY,
   createWorkshopWhatsAppLink
 } from '../utils/emergency';
@@ -119,10 +118,10 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({ onBack
             Endereço: {MECHANIC_ADDRESS}, {MECHANIC_CITY}
           </p>
           <p>
-            Horário Comercial (Seg a Sex): 08:30 às 12:00 e 13:30 às 19:00 • WhatsApp Oficina: {WORKSHOP_PHONE_DISPLAY}
+            Horário Comercial (Seg a Sex): 08:30 às 12:00 e 13:30 às 19:00 • Sábado e Domingo: Fechado
           </p>
           <p>
-            Plantão / Socorro fora do horário: {PLANTAO_PHONE_DISPLAY}
+            WhatsApp Oficina: {WORKSHOP_PHONE_DISPLAY}
           </p>
         </footer>
       </main>

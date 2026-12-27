@@ -4,18 +4,13 @@ import {
   Phone,
   MessageCircle,
   Clock,
-  Navigation,
-  ShieldCheck,
-  Calendar,
-  AlertTriangle
+  Navigation
 } from 'lucide-react';
 import {
   WORKSHOP_PHONE_DISPLAY,
-  PLANTAO_PHONE_DISPLAY,
   MECHANIC_ADDRESS,
   MECHANIC_CITY,
-  createWorkshopWhatsAppLink,
-  createPlantaoWhatsAppLink
+  createWorkshopWhatsAppLink
 } from '../utils/emergency';
 
 export const ContactSection: React.FC = () => {
@@ -40,7 +35,7 @@ export const ContactSection: React.FC = () => {
             FALE COM O <span className="text-red-500">MECÂNICO RAFA MORO</span>
           </h2>
           <p className="mt-3 text-base text-gray-300">
-            Estamos prontos para lhe atender na oficina ou onde o seu carro estiver.
+            Estamos prontos para lhe atender na oficina em horário comercial.
           </p>
         </div>
 
@@ -56,7 +51,7 @@ export const ContactSection: React.FC = () => {
                   MECÂNICO RAFA MORO
                 </h3>
                 <p className="text-xs text-yellow-400 font-semibold uppercase">
-                  Mecânica, Elétrica Automotiva & Socorro 24 Horas
+                  Mecânica &amp; Elétrica Automotiva
                 </p>
               </div>
 
@@ -72,43 +67,23 @@ export const ContactSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* WhatsApp Comercial & Plantão */}
+              {/* WhatsApp Comercial */}
               <div className="flex items-start gap-3.5">
                 <div className="p-2.5 rounded-xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-400 shrink-0">
                   <Phone className="w-6 h-6" />
                 </div>
-                <div className="space-y-3 flex-1">
-                  <div>
-                    <span className="text-xs font-bold uppercase text-emerald-400 block">
-                      Oficina — Horário Comercial (WhatsApp)
-                    </span>
-                    <a
-                      href={createWorkshopWhatsAppLink()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xl font-black font-heading text-white hover:text-yellow-400 transition-colors block mt-0.5"
-                    >
-                      {WORKSHOP_PHONE_DISPLAY}
-                    </a>
-                    <p className="text-xs text-gray-400">
-                      Segunda a Sexta: 08:30 às 12:00 e 13:30 às 19:00
-                    </p>
-                  </div>
-
-                  <div className="pt-2 border-t border-zinc-800">
-                    <span className="text-xs font-bold uppercase text-red-400 block">
-                      Plantão — Fora do Horário Comercial (Tel & WhatsApp)
-                    </span>
-                    <a
-                      href="tel:51994192142"
-                      className="text-xl font-black font-heading text-yellow-400 hover:text-white transition-colors block mt-0.5"
-                    >
-                      {PLANTAO_PHONE_DISPLAY}
-                    </a>
-                    <p className="text-xs text-gray-400">
-                      Após as 19:00 e fora do horário comercial
-                    </p>
-                  </div>
+                <div className="space-y-1 flex-1">
+                  <span className="text-xs font-bold uppercase text-emerald-400 block">
+                    Oficina — Horário Comercial (WhatsApp)
+                  </span>
+                  <a
+                    href={createWorkshopWhatsAppLink()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-2xl font-black font-heading text-white hover:text-yellow-400 transition-colors block mt-0.5 tabular-nums"
+                  >
+                    {WORKSHOP_PHONE_DISPLAY}
+                  </a>
                 </div>
               </div>
 
@@ -119,38 +94,26 @@ export const ContactSection: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-xs font-bold uppercase text-gray-400 block">Horário de Funcionamento</span>
-                  <p className="text-sm font-bold text-white mt-0.5">
-                    Oficina Física: Segunda a Sexta, das 08:30 às 12:00 e das 13:30 às 19:00
+                  <p className="text-sm font-bold text-white mt-0.5 tabular-nums">
+                    Segunda a Sexta: 08:30 às 12:00 e 13:30 às 19:00
                   </p>
-                  <p className="text-xs text-red-400 font-black uppercase mt-1">
-                    🚨 Após as 19:00 e fora do horário comercial: Plantão pelo {PLANTAO_PHONE_DISPLAY}
+                  <p className="text-xs text-red-400 font-bold uppercase mt-1">
+                    Sábado e Domingo: Fechado
                   </p>
                 </div>
               </div>
 
               {/* Quick Actions */}
               <div className="pt-4 border-t border-zinc-800 space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <a
-                    href={createWorkshopWhatsAppLink()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase py-3.5 px-3 rounded-xl shadow-lg transition-all border border-emerald-400/50"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp Oficina</span>
-                  </a>
-
-                  <a
-                    href={createPlantaoWhatsAppLink()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-xs uppercase py-3.5 px-3 rounded-xl shadow-lg shadow-red-600/30 transition-all border border-yellow-400/50"
-                  >
-                    <AlertTriangle className="w-4 h-4 text-yellow-300" />
-                    <span>WhatsApp Plantão</span>
-                  </a>
-                </div>
+                <a
+                  href={createWorkshopWhatsAppLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm uppercase py-3.5 px-4 rounded-xl shadow-lg transition-all border border-emerald-400/50"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp Oficina • {WORKSHOP_PHONE_DISPLAY}</span>
+                </a>
 
                 <div className="grid grid-cols-2 gap-3">
                   <a

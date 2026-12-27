@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Phone, AlertTriangle, Menu, X, MessageCircle, MapPin, Calendar } from 'lucide-react';
+import { Menu, X, MessageCircle, MapPin, Calendar, Clock } from 'lucide-react';
 import {
   WORKSHOP_PHONE_DISPLAY,
-  PLANTAO_PHONE_DISPLAY,
+  WORKSHOP_HOURS_SHORT,
   createWorkshopWhatsAppLink
 } from '../utils/emergency';
 
@@ -17,7 +17,6 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
   const navItems = [
     { id: 'inicio', label: 'Início' },
     { id: 'servicos', label: 'Serviços' },
-    { id: 'socorro', label: 'Socorro 24h', isEmergency: true },
     { id: 'parceiros', label: 'Parceiros' },
     { id: 'trabalhos', label: 'Serviços Já Feitos' },
     { id: 'videos', label: 'Vídeos e Dicas' },
@@ -35,12 +34,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
       <div className="bg-gradient-to-r from-red-700 via-red-600 to-yellow-500 text-white text-xs md:text-sm font-bold py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="flex h-2.5 w-2.5 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-yellow-300 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-yellow-400"></span>
-            </span>
+            <Clock className="w-3.5 h-3.5 text-yellow-200 shrink-0" />
             <span className="tracking-wide uppercase text-[11px] sm:text-xs">
-              Oficina: Seg–Sex 08:30–12:00 / 13:30–19:00 • Após 19h: Plantão
+              {WORKSHOP_HOURS_SHORT}
             </span>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs">
@@ -51,17 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
               href={createWorkshopWhatsAppLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-white hover:text-yellow-200 transition-colors bg-black/35 px-2 py-0.5 rounded whitespace-nowrap"
+              className="flex items-center gap-1 text-white hover:text-yellow-200 transition-colors bg-black/35 px-2.5 py-0.5 rounded whitespace-nowrap"
               title="WhatsApp da Oficina (Horário Comercial)"
             >
-              <MessageCircle className="w-3 h-3 text-emerald-400" /> Oficina: {WORKSHOP_PHONE_DISPLAY}
-            </a>
-            <a
-              href="tel:51994192142"
-              className="flex items-center gap-1 text-white hover:text-yellow-200 transition-colors bg-black/45 px-2 py-0.5 rounded whitespace-nowrap border border-yellow-300/40"
-              title="Telefone e WhatsApp do Plantão (Fora do Horário Comercial)"
-            >
-              <Phone className="w-3 h-3 text-yellow-400" /> Plantão: {PLANTAO_PHONE_DISPLAY}
+              <MessageCircle className="w-3 h-3 text-emerald-400" /> WhatsApp: {WORKSHOP_PHONE_DISPLAY}
             </a>
           </div>
         </div>
@@ -86,57 +75,44 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
                 MECÂNICO <span className="text-red-500">RAFA MORO</span>
               </span>
               <span className="block text-[9px] xl:text-[10px] text-yellow-400 font-bold uppercase tracking-wide mt-0.5">
-                Oficina Mecânica & Plantão 24h
+                Oficina Mecânica &amp; Auto Elétrica
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-0.5 min-w-0">
+          <nav className="hidden xl:flex items-center gap-1 min-w-0">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleLinkClick(item.id)}
-                className={`px-1.5 xl:px-2 py-2 text-[11px] xl:text-xs font-black uppercase tracking-normal xl:tracking-wide transition-all rounded-md relative whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-2 text-xs font-black uppercase tracking-wide transition-all rounded-md relative whitespace-nowrap shrink-0 ${
                   activeSection === item.id
-                    ? item.isEmergency
-                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
-                      : 'text-yellow-400 bg-white/5'
-                    : item.isEmergency
-                    ? 'text-red-400 hover:text-white hover:bg-red-600/20'
+                    ? 'text-yellow-400 bg-white/5'
                     : 'text-gray-300 hover:text-white hover:bg-white/5'
                 }`}
               >
-                {item.isEmergency && <span className="inline-block mr-1 animate-pulse">🚨</span>}
                 {item.label}
-                {activeSection === item.id && !item.isEmergency && (
-                  <span className="absolute bottom-0 left-1.5 right-1.5 h-0.5 bg-yellow-400" />
+                {activeSection === item.id && (
+                  <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-yellow-400" />
                 )}
               </button>
             ))}
           </nav>
 
-          {/* CTA Buttons */}
-          <div className="hidden sm:flex items-center gap-1.5 xl:gap-2 shrink-0">
+          {/* CTA Button */}
+          <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => handleLinkClick('agendamento')}
-              className={`flex items-center gap-1.5 font-black text-[11px] xl:text-xs uppercase tracking-wide px-2.5 xl:px-3 py-2 rounded-md border transition-all whitespace-nowrap shrink-0 ${
+              className={`flex items-center gap-1.5 font-black text-xs uppercase tracking-wide px-3.5 py-2 rounded-md border transition-all whitespace-nowrap shrink-0 ${
                 activeSection === 'agendamento'
-                  ? 'bg-yellow-500/30 text-yellow-300 border-yellow-400 shadow-lg shadow-yellow-500/20'
-                  : 'bg-yellow-500/15 hover:bg-yellow-500/25 text-yellow-400 border-yellow-500/60'
+                  ? 'bg-red-600 text-white border-yellow-400 shadow-lg shadow-red-600/30'
+                  : 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white border-yellow-400/70 shadow-lg shadow-red-600/20'
               }`}
             >
-              <Calendar className="w-4 h-4 text-yellow-400 shrink-0" />
+              <Calendar className="w-4 h-4 text-yellow-300 shrink-0" />
               <span>AGENDAR</span>
-            </button>
-
-            <button
-              onClick={() => handleLinkClick('socorro')}
-              className="flex items-center gap-1.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-black text-[11px] xl:text-xs uppercase tracking-wide px-2.5 xl:px-3 py-2 rounded-md shadow-lg shadow-red-600/30 border border-red-500/50 hover:shadow-red-600/60 transition-all transform hover:-translate-y-0.5 whitespace-nowrap shrink-0"
-            >
-              <AlertTriangle className="w-4 h-4 text-yellow-300 animate-bounce shrink-0" />
-              <span>SOCORRO 24H</span>
             </button>
           </div>
 
@@ -160,63 +136,31 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
               onClick={() => handleLinkClick(item.id)}
               className={`w-full text-left px-4 py-3 rounded-md text-base font-bold uppercase tracking-wider flex items-center justify-between ${
                 activeSection === item.id
-                  ? item.isEmergency
-                    ? 'bg-red-600 text-white'
-                    : 'bg-zinc-900 text-yellow-400 border-l-4 border-yellow-400'
-                  : item.isEmergency
-                  ? 'bg-red-950/40 text-red-400 border border-red-900/50'
+                  ? 'bg-zinc-900 text-yellow-400'
                   : 'text-gray-300 hover:bg-zinc-900 hover:text-white'
               }`}
             >
-              <span>
-                {item.isEmergency && '🚨 '}
-                {item.label}
-              </span>
-              {item.isEmergency && (
-                <span className="text-[11px] bg-red-800 text-white px-2 py-0.5 rounded font-bold uppercase">
-                  24 Horas
-                </span>
-              )}
+              <span>{item.label}</span>
             </button>
           ))}
 
-          <button
-            type="button"
-            onClick={() => handleLinkClick('agendamento')}
-            className={`w-full text-left px-4 py-3 rounded-md text-base font-bold uppercase tracking-wider flex items-center justify-between ${
-              activeSection === 'agendamento'
-                ? 'bg-yellow-500/20 text-yellow-300 border border-yellow-400'
-                : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/40 hover:bg-yellow-500/20'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-yellow-400" />
-              Agendamento
-            </span>
-          </button>
-
-          <div className="pt-3 grid grid-cols-2 gap-2">
+          <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
-              onClick={() => handleLinkClick('socorro')}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase py-2.5 px-2 rounded-md flex flex-col items-center justify-center gap-0.5 shadow-lg shadow-red-600/40"
+              type="button"
+              onClick={() => handleLinkClick('agendamento')}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-black text-xs uppercase py-3 px-3 rounded-md flex items-center justify-center gap-2 shadow-lg shadow-red-600/30"
             >
-              <span className="flex items-center gap-1">
-                <AlertTriangle className="w-4 h-4 text-yellow-300" />
-                SOCORRO 24H
-              </span>
-              <span className="text-[10px] font-bold text-yellow-200">{PLANTAO_PHONE_DISPLAY}</span>
+              <Calendar className="w-4 h-4 text-yellow-300" />
+              <span>AGENDAR ATENDIMENTO</span>
             </button>
             <a
               href={createWorkshopWhatsAppLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-2.5 px-2 rounded-md flex flex-col items-center justify-center gap-0.5"
+              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase py-3 px-3 rounded-md flex items-center justify-center gap-2"
             >
-              <span className="flex items-center gap-1">
-                <MessageCircle className="w-4 h-4" />
-                WHATSAPP OFICINA
-              </span>
-              <span className="text-[10px] font-semibold text-emerald-100">{WORKSHOP_PHONE_DISPLAY}</span>
+              <MessageCircle className="w-4 h-4" />
+              <span>WHATSAPP {WORKSHOP_PHONE_DISPLAY}</span>
             </a>
           </div>
         </div>

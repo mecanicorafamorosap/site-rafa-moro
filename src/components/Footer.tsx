@@ -1,12 +1,10 @@
 import React from 'react';
-import { Phone, MapPin, MessageCircle, AlertTriangle, ShieldCheck, Clock, Heart } from 'lucide-react';
+import { Phone, MapPin, MessageCircle, ShieldCheck, Clock } from 'lucide-react';
 import {
   WORKSHOP_PHONE_DISPLAY,
-  PLANTAO_PHONE_DISPLAY,
   MECHANIC_ADDRESS,
   MECHANIC_CITY,
-  createWorkshopWhatsAppLink,
-  createPlantaoWhatsAppLink
+  createWorkshopWhatsAppLink
 } from '../utils/emergency';
 
 interface FooterProps {
@@ -42,7 +40,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
             </div>
 
             <p className="text-xs text-gray-400 leading-relaxed">
-              Oficina mecânica e elétrica automotiva de alta precisão (Seg a Sex, 08:30–12:00 e 13:30–19:00) com plantão fora do horário comercial em Santo Antônio da Patrulha e região.
+              Oficina mecânica e elétrica automotiva de alta precisão em Santo Antônio da Patrulha e região. Atendimento somente em horário comercial.
             </p>
 
             <div className="flex items-center gap-2 text-xs text-gray-300">
@@ -61,7 +59,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
                 { id: 'inicio', label: 'Página Inicial' },
                 { id: 'servicos', label: 'Serviços Especializados' },
                 { id: 'agendamento', label: 'Agendamento na Oficina' },
-                { id: 'socorro', label: '🚨 Socorro Emergencial 24h' },
                 { id: 'parceiros', label: 'Rede de Parceiros' },
                 { id: 'trabalhos', label: 'Serviços Já Feitos' },
                 { id: 'videos', label: 'Vídeos Educativos & Dicas' },
@@ -93,29 +90,29 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
             </ul>
           </div>
 
-          {/* Col 3: Serviços e Socorro */}
+          {/* Col 3: Serviços */}
           <div>
             <h4 className="text-sm font-black font-heading text-white uppercase tracking-wider mb-4 border-b border-zinc-800 pb-2">
               Atendimento Especializado
             </h4>
             <ul className="space-y-2 text-xs text-gray-400">
               <li className="flex items-center gap-1.5 text-white font-semibold">
-                <span className="text-red-500">✓</span> Plantão & Socorro 24h
+                <span className="text-red-500">✓</span> Agendamento em Horário Comercial
               </li>
               <li>
                 <span className="text-red-500">✓</span> Sistema de Arrefecimento
               </li>
               <li>
-                <span className="text-red-500">✓</span> Elétrica & Injeção Eletrônica
+                <span className="text-red-500">✓</span> Elétrica &amp; Injeção Eletrônica
               </li>
               <li>
-                <span className="text-red-500">✓</span> Mecânica Geral & Motores
+                <span className="text-red-500">✓</span> Mecânica Geral &amp; Motores
               </li>
               <li>
                 <span className="text-red-500">✓</span> Revisão Preventiva Pré-Viagem
               </li>
               <li>
-                <span className="text-red-500">✓</span> Acionamento de Guincho Parceiro
+                <span className="text-red-500">✓</span> Rede de Parceiros Locais
               </li>
             </ul>
           </div>
@@ -134,21 +131,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
 
               <p className="flex items-start gap-2 text-gray-300">
                 <Clock className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
-                <span>Oficina: Seg a Sex, 08:30–12:00 e 13:30–19:00</span>
+                <span>
+                  Segunda a Sexta: 08:30–12:00 e 13:30–19:00
+                  <br />
+                  <strong className="text-red-400">Sábado e Domingo: Fechado</strong>
+                </span>
               </p>
 
               <p className="flex items-center gap-2 text-white font-bold">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Oficina (WhatsApp): {WORKSHOP_PHONE_DISPLAY}</span>
-              </p>
-
-              <p className="flex items-center gap-2 text-red-400 font-bold">
-                <Phone className="w-4 h-4 text-red-500 shrink-0" />
-                <span>Plantão (após 19h): {PLANTAO_PHONE_DISPLAY}</span>
+                <span>WhatsApp: {WORKSHOP_PHONE_DISPLAY}</span>
               </p>
             </div>
 
-            <div className="pt-2 grid grid-cols-1 gap-2">
+            <div className="pt-2">
               <a
                 href={createWorkshopWhatsAppLink()}
                 target="_blank"
@@ -157,15 +153,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp Oficina</span>
-              </a>
-              <a
-                href={createPlantaoWhatsAppLink()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white font-bold text-xs uppercase py-2.5 px-3 rounded-lg transition-colors"
-              >
-                <AlertTriangle className="w-4 h-4 text-yellow-300" />
-                <span>WhatsApp Plantão (Após 19h)</span>
               </a>
             </div>
           </div>
@@ -180,10 +167,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenFullCatalog })
           <div className="flex items-center gap-4 text-[11px]">
             <span className="text-gray-400">Desenvolvido com excelência técnica automotiva</span>
             <button
-              onClick={() => onNavigate('socorro')}
-              className="text-red-500 hover:underline font-bold uppercase"
+              onClick={() => onNavigate('agendamento')}
+              className="text-yellow-400 hover:underline font-bold uppercase"
             >
-              Socorro 24H
+              Agendar
             </button>
           </div>
         </div>

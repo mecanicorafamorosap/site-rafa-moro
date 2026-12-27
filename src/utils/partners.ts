@@ -23,20 +23,20 @@ export const DEFAULT_PARTNERS: Partner[] = [
   {
     id: 'parceiro-guincho',
     category: 'guincho',
-    categoryLabel: 'PARCEIRO 1 — GUINCHO 24H',
+    categoryLabel: 'PARCEIRO 1 — GUINCHO & PLATAFORMA',
     title: 'Guincho & Plataforma de Remoção',
-    subtitle: 'Socorro e reboque rápido na BR-290 (Freeway), RS-030 e região',
-    phone: '(51) 99634-7460 (Oficina) | (51) 99419-2142 (Plantão)',
-    whatsapp: '5551994192142',
+    subtitle: 'Remoção segura na BR-290 (Freeway), RS-030 e região',
+    phone: '(51) 99634-7460 (Oficina)',
+    whatsapp: '5551996347460',
     address: 'Base operacional Santo Antônio da Patrulha - RS',
     city: 'Santo Antônio da Patrulha - RS',
     mapsQuery: 'Santo Antônio da Patrulha - RS',
-    description: 'Serviço profissional de guincho plataforma para remoção segura de veículos leves, SUVs e utilitários. Se o conserto não puder ser finalizado no local do socorro, o veículo é transportado com todo cuidado até nossa oficina.',
+    description: 'Serviço profissional de guincho plataforma para remoção segura de veículos leves, SUVs e utilitários até nossa oficina.',
     specialOffer: 'Atendimento integrado com o Mecânico Rafa Moro',
     brandsOrServices: [
       'Remoção de carros leves e utilitários',
       'Plataforma hidráulica rebaixada',
-      'Atendimento 24h em rodovias e cidades vizinhas',
+      'Atendimento em rodovias e cidades vizinhas (horário comercial)',
       'Transporte direto para a oficina'
     ],
     imageUrl: '/assets/guincho-plataforma.jpg'
@@ -143,11 +143,30 @@ export function getStoredPartners(): Partner[] {
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed.map((p: Partner) => {
-        if (
-          p.id === 'parceiro-guincho' &&
-          p.imageUrl.includes('photo-1580273916550-e323be2ae537')
-        ) {
-          return { ...p, imageUrl: '/assets/guincho-plataforma.jpg' };
+        if (p.id === 'parceiro-guincho') {
+          const updatedGuincho = DEFAULT_PARTNERS.find((d) => d.id === 'parceiro-guincho');
+          const needsPhoneOr24hCleanup =
+            p.phone.includes('99419') ||
+            p.whatsapp.includes('99419') ||
+            p.categoryLabel.includes('24H') ||
+            (p.brandsOrServices || []).some((b) => b.includes('24h'));
+          const needsImageUpgrade = p.imageUrl.includes('photo-1580273916550-e323be2ae537');
+          if (updatedGuincho && (needsPhoneOr24hCleanup || needsImageUpgrade)) {
+            return {
+              ...p,
+              ...(needsPhoneOr24hCleanup
+                ? {
+                    categoryLabel: updatedGuincho.categoryLabel,
+                    subtitle: updatedGuincho.subtitle,
+                    phone: updatedGuincho.phone,
+                    whatsapp: updatedGuincho.whatsapp,
+                    description: updatedGuincho.description,
+                    brandsOrServices: updatedGuincho.brandsOrServices,
+                  }
+                : {}),
+              ...(needsImageUpgrade ? { imageUrl: updatedGuincho.imageUrl } : {}),
+            };
+          }
         }
         if (p.id === 'parceiro-lavagem') {
           const updatedLavagem = DEFAULT_PARTNERS.find((d) => d.id === 'parceiro-lavagem');

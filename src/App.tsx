@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { EmergencySection } from './components/EmergencySection';
 import { ServicesSection } from './components/ServicesSection';
 import { ServicesCatalogPage } from './components/ServicesCatalogPage';
 import { AppointmentSection } from './components/AppointmentSection';
@@ -82,7 +81,7 @@ export default function App() {
   useEffect(() => {
     if (showCatalogPage || showAppointmentPage) return;
 
-    const sectionIds = ['inicio', 'servicos', 'agendamento', 'socorro', 'parceiros', 'trabalhos', 'videos', 'contato'];
+    const sectionIds = ['inicio', 'servicos', 'agendamento', 'parceiros', 'trabalhos', 'videos', 'contato'];
     
     const handleScroll = () => {
       const scrollPos = window.scrollY + 200;
@@ -125,17 +124,13 @@ export default function App() {
         {/* Hero Section */}
         <div id="inicio">
           <Hero
-            onOpenEmergency={() => handleNavigate('socorro')}
+            onOpenAppointment={() => handleNavigate('agendamento')}
             onExploreServices={() => handleNavigate('servicos')}
           />
         </div>
 
-        {/* 24-Hour Emergency System Section */}
-        <EmergencySection />
-
         {/* Professional Auto Services Section */}
         <ServicesSection
-          onOpenEmergency={() => handleNavigate('socorro')}
           onOpenFullCatalog={handleOpenFullCatalog}
         />
 
@@ -161,9 +156,9 @@ export default function App() {
         onOpenFullCatalog={handleOpenFullCatalog}
       />
 
-      {/* Persistent Floating Emergency Button for Mobile & Desktop */}
+      {/* Persistent Floating Action Button for Mobile & Desktop */}
       <FloatingEmergencyButton
-        onOpenEmergency={() => handleNavigate('socorro')}
+        onOpenAppointment={() => handleNavigate('agendamento')}
       />
     </div>
   );

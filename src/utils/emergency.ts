@@ -16,11 +16,8 @@ export interface EmergencyRequest {
 
 export const WORKSHOP_PHONE_CLEAN = '5551996347460';
 export const WORKSHOP_PHONE_DISPLAY = '(51) 99634-7460';
-export const WORKSHOP_HOURS_DISPLAY = 'Segunda a Sexta: 08:30 às 12:00 e 13:30 às 19:00';
-
-export const PLANTAO_PHONE_CLEAN = '5551994192142';
-export const PLANTAO_PHONE_DISPLAY = '(51) 99419-2142';
-export const PLANTAO_HOURS_DISPLAY = 'Após as 19:00 e fora do horário comercial';
+export const WORKSHOP_HOURS_DISPLAY = 'Segunda a Sexta: 08:30 às 12:00 e 13:30 às 19:00 | Sábado e Domingo: Fechado';
+export const WORKSHOP_HOURS_SHORT = 'Seg–Sex: 08:30–12:00 e 13:30–19:00 • Sáb e Dom: Fechado';
 
 // Backwards-compatible aliases for workshop commercial contact
 export const MECHANIC_PHONE_CLEAN = WORKSHOP_PHONE_CLEAN;
@@ -28,7 +25,7 @@ export const MECHANIC_PHONE_DISPLAY = WORKSHOP_PHONE_DISPLAY;
 export const MECHANIC_CITY = 'Santo Antônio da Patrulha – RS';
 export const MECHANIC_ADDRESS = 'Rua José Juvenal Soares, 94';
 
-export type ContactChannel = 'comercial' | 'plantao';
+export type ContactChannel = 'comercial';
 
 export const PROBLEM_TYPES = [
   'Motor não liga / Bateria arriada',
@@ -58,19 +55,18 @@ export function isValidPhone(phone: string): boolean {
 }
 
 /**
- * Check if a given Date (in local/Brasilia weekday hours) falls within normal physical workshop hours:
- * Monday–Friday, 08:30–12:00 and 13:30–19:00.
- * Outside those windows is considered Plantão.
+ * Check if a given Date (in local weekday hours) falls within workshop business hours:
+ * Monday–Friday, 08:30–12:00 and 13:30–19:00. Saturday and Sunday are closed.
  */
 export function isCommercialHours(date: Date = new Date()): boolean {
   const day = date.getDay(); // 0 = Sun, 1 = Mon .. 5 = Fri, 6 = Sat
   if (day === 0 || day === 6) return false;
 
   const minutes = date.getHours() * 60 + date.getMinutes();
-  const morningOpen = 8 * 60 + 30;  // 08:30
-  const lunchStart = 12 * 60;       // 12:00
+  const morningOpen = 8 * 60 + 30;    // 08:30
+  const lunchStart = 12 * 60;         // 12:00
   const afternoonOpen = 13 * 60 + 30; // 13:30
-  const eveningClose = 19 * 60;     // 19:00
+  const eveningClose = 19 * 60;       // 19:00
 
   return (
     (minutes >= morningOpen && minutes < lunchStart) ||
@@ -79,16 +75,9 @@ export function isCommercialHours(date: Date = new Date()): boolean {
 }
 
 /**
- * Get the phone number (clean + display) for a specific channel.
+ * Get the workshop commercial phone number (clean + display).
  */
-export function getPhoneForChannel(channel: ContactChannel): { clean: string; display: string; tel: string } {
-  if (channel === 'plantao') {
-    return {
-      clean: PLANTAO_PHONE_CLEAN,
-      display: PLANTAO_PHONE_DISPLAY,
-      tel: '51994192142',
-    };
-  }
+export function getPhoneForChannel(_channel: ContactChannel = 'comercial'): { clean: string; display: string; tel: string } {
   return {
     clean: WORKSHOP_PHONE_CLEAN,
     display: WORKSHOP_PHONE_DISPLAY,
@@ -104,13 +93,13 @@ export function buildMapsUrl(lat: number, lng: number): string {
 }
 
 /**
- * Build WhatsApp dispatch message string.
+ * Build WhatsApp dispatch message string for commercial workshop contact.
  */
 export function formatEmergencyWhatsAppMessage(req: Partial<EmergencyRequest>): string {
   const lines: string[] = [
-    '🚨 *SOLICITAÇÃO DE SOCORRO / PLANTÃO - MECÂNICO RAFA MORO*',
+    '🔧 *SOLICITAÇÃO DE ATENDIMENTO - MECÂNICO RAFA MORO*',
     '',
-    'Olá! Preciso de socorro mecânico. Gostaria de solicitar atendimento.',
+    'Olá! Gostaria de solicitar atendimento na oficina em horário comercial.',
     '',
   ];
 
@@ -126,21 +115,20 @@ export function formatEmergencyWhatsAppMessage(req: Partial<EmergencyRequest>): 
   }
   if (req.description) lines.push(`📝 *Detalhes:* ${req.description.trim()}`);
 
-  lines.push('', '⚡ *Aguardo confirmação para atendimento!*');
+  lines.push('', 'Aguardo retorno em horário comercial!');
 
   return lines.join('\n');
 }
 
 /**
- * Create full WhatsApp link with prefilled emergency text targeting either Plantão or Comercial.
+ * Create full WhatsApp link with prefilled text targeting the workshop commercial phone.
  */
 export function createWhatsAppEmergencyLink(
   req: Partial<EmergencyRequest>,
-  channel: ContactChannel = 'plantao'
+  _channel: ContactChannel = 'comercial'
 ): string {
   const text = formatEmergencyWhatsAppMessage(req);
-  const { clean } = getPhoneForChannel(channel);
-  return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=${encodeURIComponent(text)}`;
 }
 
 /**
@@ -153,19 +141,9 @@ export function createWorkshopWhatsAppLink(
 }
 
 /**
- * Standard quick WhatsApp link for Plantão (After Hours / Emergency).
+ * Standard quick WhatsApp link targeting the workshop commercial phone.
  */
-export function createPlantaoWhatsAppLink(
-  customText: string = 'Olá! Preciso de socorro mecânico pelo plantão. Gostaria de solicitar atendimento.'
-): string {
-  return `https://wa.me/${PLANTAO_PHONE_CLEAN}?text=${encodeURIComponent(customText)}`;
-}
-
-/**
- * Standard quick emergency WhatsApp link (defaults to Plantão).
- */
-export function createQuickEmergencyLink(channel: ContactChannel = 'plantao'): string {
-  const { clean } = getPhoneForChannel(channel);
-  const text = 'Olá! Preciso de socorro mecânico. Gostaria de solicitar atendimento.';
-  return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
+export function createQuickEmergencyLink(_channel: ContactChannel = 'comercial'): string {
+  const text = 'Olá! Gostaria de solicitar atendimento na oficina Mecânico Rafa Moro.';
+  return `https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=${encodeURIComponent(text)}`;
 }

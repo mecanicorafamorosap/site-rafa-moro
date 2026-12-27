@@ -7,39 +7,44 @@ import {
   formatEmergencyWhatsAppMessage,
   createWhatsAppEmergencyLink,
   createWorkshopWhatsAppLink,
-  createPlantaoWhatsAppLink,
+  createQuickEmergencyLink,
   isCommercialHours,
   WORKSHOP_PHONE_CLEAN,
-  PLANTAO_PHONE_CLEAN
+  WORKSHOP_HOURS_DISPLAY
 } from './emergency';
 
 test('sanitizePhone cleans non-digits', () => {
   assert.equal(sanitizePhone('(51) 99634-7460'), '51996347460');
-  assert.equal(sanitizePhone('(51) 99419-2142'), '51994192142');
+  assert.equal(sanitizePhone('(51) 3662-1234'), '5136621234');
 });
 
 test('isValidPhone checks 10 and 11 digits', () => {
   assert.equal(isValidPhone('51996347460'), true);
-  assert.equal(isValidPhone('51994192142'), true);
   assert.equal(isValidPhone('5136621234'), true);
   assert.equal(isValidPhone('123'), false);
   assert.equal(isValidPhone(''), false);
 });
 
-test('isCommercialHours checks Mon-Fri 08:30-12:00 and 13:30-19:00', () => {
-  // Monday 09:00 -> commercial
+test('WORKSHOP_HOURS_DISPLAY lists Mon-Fri schedule and Saturday/Sunday closed', () => {
+  assert.ok(WORKSHOP_HOURS_DISPLAY.includes('08:30 às 12:00'));
+  assert.ok(WORKSHOP_HOURS_DISPLAY.includes('13:30 às 19:00'));
+  assert.ok(WORKSHOP_HOURS_DISPLAY.includes('Sábado e Domingo: Fechado'));
+});
+
+test('isCommercialHours checks Mon-Fri 08:30-12:00 and 13:30-19:00 and closes Sat/Sun', () => {
+  // Monday 09:00 -> open
   assert.equal(isCommercialHours(new Date(2026, 10, 9, 9, 0)), true);
-  // Monday 12:30 (lunch break) -> plantao
+  // Monday 12:30 (lunch break) -> closed
   assert.equal(isCommercialHours(new Date(2026, 10, 9, 12, 30)), false);
-  // Monday 13:30 -> commercial
+  // Monday 13:30 -> open
   assert.equal(isCommercialHours(new Date(2026, 10, 9, 13, 30)), true);
-  // Friday 18:59 -> commercial
+  // Friday 18:59 -> open
   assert.equal(isCommercialHours(new Date(2026, 10, 13, 18, 59)), true);
-  // Friday 19:00 -> plantao
+  // Friday 19:00 -> closed
   assert.equal(isCommercialHours(new Date(2026, 10, 13, 19, 0)), false);
-  // Saturday 10:00 -> plantao
+  // Saturday 10:00 -> closed
   assert.equal(isCommercialHours(new Date(2026, 10, 14, 10, 0)), false);
-  // Sunday 15:00 -> plantao
+  // Sunday 15:00 -> closed
   assert.equal(isCommercialHours(new Date(2026, 10, 15, 15, 0)), false);
 });
 
@@ -48,35 +53,33 @@ test('buildMapsUrl returns valid Google Maps coordinate query', () => {
   assert.equal(url, 'https://www.google.com/maps?q=-29.831520,-50.518640');
 });
 
-test('formatEmergencyWhatsAppMessage includes required text phrase and details', () => {
+test('formatEmergencyWhatsAppMessage uses commercial office wording', () => {
   const message = formatEmergencyWhatsAppMessage({
     clientName: 'Carlos Silva',
     phone: '51999998888',
     vehicleModel: 'Ford Focus 2.0',
     problemType: 'Superaquecimento / Vazamento de líquido',
     city: 'Santo Antônio da Patrulha',
-    locationAddress: 'Km 34 da Freeway BR-290',
-    description: 'Fumaça branca saindo do capô e ponteiro de temperatura no vermelho',
+    locationAddress: 'Rua José Juvenal Soares, 94',
+    description: 'Ponteiro de temperatura subindo',
     coords: {
       latitude: -29.83,
       longitude: -50.52
     }
   });
 
-  assert.ok(message.includes('Olá! Preciso de socorro mecânico. Gostaria de solicitar atendimento.'));
+  assert.ok(message.includes('horário comercial'));
+  assert.ok(!message.toLowerCase().includes('plantão'));
   assert.ok(message.includes('Carlos Silva'));
   assert.ok(message.includes('Ford Focus 2.0'));
-  assert.ok(message.includes('Superaquecimento'));
   assert.ok(message.includes('https://www.google.com/maps?q=-29.830000,-50.520000'));
 });
 
-test('WhatsApp links route to commercial or plantao phone correctly', () => {
-  const plantaoEmergency = createWhatsAppEmergencyLink({ clientName: 'Ana' }, 'plantao');
-  assert.ok(plantaoEmergency.startsWith(`https://wa.me/${PLANTAO_PHONE_CLEAN}?text=`));
-
-  const comercialEmergency = createWhatsAppEmergencyLink({ clientName: 'Ana' }, 'comercial');
-  assert.ok(comercialEmergency.startsWith(`https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=`));
+test('All WhatsApp links route strictly to commercial workshop phone', () => {
+  const emergencyLink = createWhatsAppEmergencyLink({ clientName: 'Ana' });
+  assert.ok(emergencyLink.startsWith(`https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=`));
+  assert.ok(!emergencyLink.includes('99419'));
 
   assert.ok(createWorkshopWhatsAppLink().startsWith(`https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=`));
-  assert.ok(createPlantaoWhatsAppLink().startsWith(`https://wa.me/${PLANTAO_PHONE_CLEAN}?text=`));
+  assert.ok(createQuickEmergencyLink().startsWith(`https://wa.me/${WORKSHOP_PHONE_CLEAN}?text=`));
 });

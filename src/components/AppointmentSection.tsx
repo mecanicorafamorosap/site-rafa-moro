@@ -188,7 +188,7 @@ export const AppointmentSection: React.FC = () => {
                 <div className="flex items-start gap-2 rounded-lg bg-amber-950/60 border border-yellow-500/50 px-3 py-2 text-xs text-yellow-200">
                   <AlertCircle className="w-4 h-4 text-yellow-400 shrink-0 mt-0.5" />
                   <span>
-                    O atendimento agendado na oficina funciona de segunda a sexta. Para emergências no fim de semana, utilize o Plantão 24h.
+                    A oficina funciona somente de segunda a sexta, das 08:30 às 12:00 e das 13:30 às 19:00. Sábado e domingo fechado — escolha um dia útil.
                   </span>
                 </div>
               )}
